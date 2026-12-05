@@ -27,6 +27,8 @@ auto jrx::platforms::getMemoryUsage() -> size_t {
 
     return info.resident_size; // Memory in bytes
 }
+#elif defined(_MSC_VER)
+#pragma message("Could not determine memory usage of the test for this system. This should be all fine though!")
 #else
 #warning Could not determine memory usage of the test for this system. This should be all fine though!
 #endif
@@ -40,9 +42,11 @@ auto jrx::platforms::testLeakage(int runCount, std::function<void()> func) -> vo
 #endif
     
     for (int i = 0; i < runCount; i++) {
+#ifdef canDoMemoryTest
         if (runCount > 1 && i == 1) {
             bytesUsed = jrx::platforms::getMemoryUsage();
         }
+#endif
         func();
     }
     
